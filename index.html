@@ -254,7 +254,7 @@
       color: var(--text-muted);
     }
     .no-results i { font-size: 2rem; margin-bottom: 12px; display: block; }
-    .zone-table tbody tr {
+    .zone-table tbody tr.row-anim {
       animation: row-in 0.35s ease-out both;
     }
     @keyframes row-in {
@@ -290,7 +290,7 @@
         World Clock <span style="color:var(--accent);">Dashboard</span>
       </h1>
       <p style="color:var(--text-sec);margin-top:6px;font-size:0.95rem;">
-        59 time zones tracked in real-time with automatic DST status detection
+        <span id="zone-count"></span> time zones tracked in real-time with automatic DST status detection
       </p>
     </header>
     <section class="hero-card mb-8" id="hero" aria-label="Your local time"></section>
@@ -334,148 +334,120 @@
       </div>
     </section>
     <footer class="mt-10 pb-8 text-center" style="color:var(--text-muted);font-size:0.75rem;">
-      <p>DST rules: EU uses last Sunday March/October at 01:00 UTC. US/Canada/Mexico use 2nd Sunday March / 1st Sunday November at 02:00 local. Israel uses Friday before last Sunday March to last Sunday October at 02:00 local. Chile uses 1st Saturday September to 1st Saturday April at 00:00 local. Australia/NZ marked as not handled per watch data.</p>
+      <p>Offsets and DST status come from your browser's built-in IANA time zone database, so rule changes are picked up automatically with browser updates.</p>
     </footer>
   </div>
   <script>
+    // Each zone maps to an IANA time zone. Offsets and DST status are read from the
+    // browser's built-in time zone database (Intl), so no DST rules are hard-coded here.
     var zones = [
-      {code:"UTC",city:"Coordinated Universal Time",offStd:0,offDst:0,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Reference",iana:["UTC"]},
-      {code:"PPG",city:"Pago Pago",offStd:-11,offDst:-11,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Pacific",iana:["Pacific/Pago_Pago"]},
-      {code:"HNL",city:"Honolulu",offStd:-10,offDst:-10,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Pacific",iana:["Pacific/Honolulu"]},
-      {code:"RAI",city:"Praia",offStd:-1,offDst:-1,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Africa",iana:["Atlantic/Cape_Verde"]},
-      {code:"FEN",city:"Fernando de Noronha",offStd:-2,offDst:-2,dstOn:null,dstOff:null,rule:null,noDST:true,region:"South America",iana:["America/Noronha"]},
-      {code:"RIO",city:"Rio de Janeiro",offStd:-3,offDst:-3,dstOn:null,dstOff:null,rule:null,noDST:true,region:"South America",iana:["America/Sao_Paulo"]},
-      {code:"SCL",city:"Santiago",offStd:-4,offDst:-3,dstOn:"1st Sat Sep",dstOff:"1st Sat Apr",rule:"cl",noDST:false,region:"South America",iana:["America/Santiago"]},
-      {code:"LAX",city:"Los Angelos",offStd:-8,offDst:-7,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Los_Angeles"]},
-      {code:"YVR",city:"Vancouver",offStd:-8,offDst:-7,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Vancouver"]},
-      {code:"ANC",city:"Anchorage",offStd:-9,offDst:-8,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Anchorage"]},
-      {code:"DEN",city:"Denver",offStd:-7,offDst:-6,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Denver"]},
-      {code:"YEA",city:"Edmonton",offStd:-7,offDst:-6,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Edmonton"]},
-      {code:"CHI",city:"Chicago",offStd:-6,offDst:-5,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Chicago"]},
-      {code:"MEX",city:"Mexico City",offStd:-6,offDst:-5,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Mexico_City"]},
-      {code:"YHZ",city:"Halifax",offStd:-4,offDst:-3,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Halifax","America/Moncton"]},
-      {code:"YTO",city:"Toronto",offStd:-5,offDst:-4,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/Toronto"]},
-      {code:"NYC",city:"New York",offStd:-5,offDst:-4,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/New_York"]},
-      {code:"MIA",city:"Miami",offStd:-5,offDst:-4,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/New_York"]},
-      {code:"YYT",city:"St. Johns",offStd:-3.5,offDst:-2.5,dstOn:"2nd Sun Mar",dstOff:"1st Sun Nov",rule:"us",noDST:false,region:"North America",iana:["America/St_Johns"]},
-      {code:"LON",city:"London",offStd:0,offDst:1,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/London"]},
-      {code:"LIS",city:"Lisbon",offStd:0,offDst:1,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Lisbon"]},
-      {code:"MAD",city:"Madrid",offStd:1,offDst:2,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Madrid"]},
-      {code:"PAR",city:"Paris",offStd:1,offDst:2,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Paris"]},
-      {code:"BER",city:"Berlin",offStd:1,offDst:2,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Berlin"]},
-      {code:"ROM",city:"Rome",offStd:1,offDst:2,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Rome"]},
-      {code:"STO",city:"Stockholm",offStd:1,offDst:2,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Stockholm"]},
-      {code:"VIE",city:"Vienna",offStd:1,offDst:2,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Western Europe",iana:["Europe/Vienna"]},
-      {code:"ATH",city:"Athens",offStd:2,offDst:3,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Eastern Europe",iana:["Europe/Athens"]},
-      {code:"CAI",city:"Cairo",offStd:2,offDst:3,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Eastern Europe",iana:["Africa/Cairo"]},
-      {code:"HLC",city:"Helsinki",offStd:2,offDst:3,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Eastern Europe",iana:["Europe/Helsinki"]},
-      {code:"IST",city:"Istanbul",offStd:2,offDst:3,dstOn:"Last Sun Mar",dstOff:"Last Sun Oct",rule:"eu",noDST:false,region:"Eastern Europe",iana:["Europe/Istanbul"]},
-      {code:"JRS",city:"Jerusalem",offStd:2,offDst:3,dstOn:"Fri before last Sun Mar",dstOff:"Last Sun Oct",rule:"il",noDST:false,region:"Eastern Europe",iana:["Asia/Jerusalem"]},
-      {code:"JED",city:"Jeddah",offStd:3,offDst:3,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Middle East & Caucasus",iana:["Asia/Riyadh"]},
-      {code:"MOW",city:"Moscow",offStd:3,offDst:3,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Middle East & Caucasus",iana:["Europe/Moscow"]},
-      {code:"TBL",city:"Tbilisi",offStd:3,offDst:3,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Middle East & Caucasus",iana:["Asia/Tbilisi"]},
-      {code:"THR",city:"Tehran",offStd:3.5,offDst:3.5,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Middle East & Caucasus",iana:["Asia/Tehran"]},
-      {code:"DXB",city:"Dubai",offStd:4,offDst:4,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Middle East & Caucasus",iana:["Asia/Dubai"]},
-      {code:"KBL",city:"Kabul",offStd:4.5,offDst:4.5,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Middle East & Caucasus",iana:["Asia/Kabul"]},
-      {code:"KHI",city:"Karachi",offStd:5,offDst:5,dstOn:null,dstOff:null,rule:null,noDST:true,region:"South Asia",iana:["Asia/Karachi"]},
-      {code:"DEL",city:"Delhi",offStd:5.5,offDst:5.5,dstOn:null,dstOff:null,rule:null,noDST:true,region:"South Asia",iana:["Asia/Kolkata"]},
-      {code:"KTM",city:"Kathmandu",offStd:5.75,offDst:5.75,dstOn:null,dstOff:null,rule:null,noDST:true,region:"South Asia",iana:["Asia/Kathmandu"]},
-      {code:"DAC",city:"Dhaka",offStd:6,offDst:6,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Dhaka"]},
-      {code:"RGN",city:"Yangon",offStd:6.5,offDst:6.5,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Yangon"]},
-      {code:"BKK",city:"Bangkok",offStd:7,offDst:7,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Bangkok"]},
-      {code:"HKG",city:"Hong Kong",offStd:8,offDst:8,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Hong_Kong"]},
-      {code:"SIN",city:"Singapore",offStd:8,offDst:8,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Singapore"]},
-      {code:"KUL",city:"Kuala Lumpur",offStd:8,offDst:8,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Kuala_Lumpur"]},
-      {code:"BJS",city:"Beijing",offStd:8,offDst:8,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Shanghai"]},
-      {code:"PER",city:"Perth",offStd:8,offDst:8,dstOn:null,dstOff:null,rule:null,noDST:true,watchNoDST:true,region:"Southeast Asia",iana:["Australia/Perth"]},
-      {code:"TPE",city:"Taipei",offStd:8,offDst:8,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Southeast Asia",iana:["Asia/Taipei"]},
-      {code:"TYO",city:"Tokyo",offStd:9,offDst:9,dstOn:null,dstOff:null,rule:null,noDST:true,region:"East Asia",iana:["Asia/Tokyo"]},
-      {code:"SEL",city:"Seoul",offStd:9,offDst:9,dstOn:null,dstOff:null,rule:null,noDST:true,region:"East Asia",iana:["Asia/Seoul"]},
-      {code:"YNT",city:"Yakutsk",offStd:9,offDst:9,dstOn:null,dstOff:null,rule:null,noDST:true,region:"East Asia",iana:["Asia/Yakutsk"]},
-      {code:"ADL",city:"Adelaide",offStd:9.5,offDst:9.5,dstOn:null,dstOff:null,rule:null,noDST:true,watchNoDST:true,region:"Oceania",iana:["Australia/Adelaide"]},
-      {code:"GUM",city:"Guam",offStd:10,offDst:10,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Oceania",iana:["Pacific/Guam"]},
-      {code:"SYD",city:"Sydney",offStd:10,offDst:10,dstOn:null,dstOff:null,rule:null,noDST:true,watchNoDST:true,region:"Oceania",iana:["Australia/Sydney"]},
-      {code:"NOU",city:"Noumea",offStd:11,offDst:11,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Oceania",iana:["Pacific/Noumea"]},
-      {code:"WLG",city:"Wellington",offStd:12,offDst:12,dstOn:null,dstOff:null,rule:null,noDST:true,watchNoDST:true,region:"Oceania",iana:["Pacific/Auckland"]},
-      {code:"KCH",city:"Kiritimati",offStd:14,offDst:14,dstOn:null,dstOff:null,rule:null,noDST:true,region:"Oceania",iana:["Pacific/Kiritimati"]}
+      {code:"UTC",city:"Coordinated Universal Time",region:"Reference",iana:["UTC"]},
+      {code:"PPG",city:"Pago Pago",region:"Pacific",iana:["Pacific/Pago_Pago"]},
+      {code:"HNL",city:"Honolulu",region:"Pacific",iana:["Pacific/Honolulu"]},
+      {code:"RAI",city:"Praia",region:"Africa",iana:["Atlantic/Cape_Verde"]},
+      {code:"FEN",city:"Fernando de Noronha",region:"South America",iana:["America/Noronha"]},
+      {code:"RIO",city:"Rio de Janeiro",region:"South America",iana:["America/Sao_Paulo"]},
+      {code:"SCL",city:"Santiago",region:"South America",iana:["America/Santiago"]},
+      {code:"LAX",city:"Los Angeles",region:"North America",iana:["America/Los_Angeles"]},
+      {code:"YVR",city:"Vancouver",region:"North America",iana:["America/Vancouver"]},
+      {code:"ANC",city:"Anchorage",region:"North America",iana:["America/Anchorage"]},
+      {code:"DEN",city:"Denver",region:"North America",iana:["America/Denver"]},
+      {code:"YEA",city:"Edmonton",region:"North America",iana:["America/Edmonton"]},
+      {code:"CHI",city:"Chicago",region:"North America",iana:["America/Chicago"]},
+      {code:"MEX",city:"Mexico City",region:"North America",iana:["America/Mexico_City"]},
+      {code:"YHZ",city:"Halifax",region:"North America",iana:["America/Halifax","America/Moncton"]},
+      {code:"YTO",city:"Toronto",region:"North America",iana:["America/Toronto"]},
+      {code:"NYC",city:"New York",region:"North America",iana:["America/New_York"]},
+      {code:"MIA",city:"Miami",region:"North America",iana:["America/New_York"]},
+      {code:"YYT",city:"St. John's",region:"North America",iana:["America/St_Johns"]},
+      {code:"LON",city:"London",region:"Western Europe",iana:["Europe/London"]},
+      {code:"LIS",city:"Lisbon",region:"Western Europe",iana:["Europe/Lisbon"]},
+      {code:"MAD",city:"Madrid",region:"Western Europe",iana:["Europe/Madrid"]},
+      {code:"PAR",city:"Paris",region:"Western Europe",iana:["Europe/Paris"]},
+      {code:"BER",city:"Berlin",region:"Western Europe",iana:["Europe/Berlin"]},
+      {code:"ROM",city:"Rome",region:"Western Europe",iana:["Europe/Rome"]},
+      {code:"STO",city:"Stockholm",region:"Western Europe",iana:["Europe/Stockholm"]},
+      {code:"VIE",city:"Vienna",region:"Western Europe",iana:["Europe/Vienna"]},
+      {code:"ATH",city:"Athens",region:"Eastern Europe",iana:["Europe/Athens"]},
+      {code:"CAI",city:"Cairo",region:"Eastern Europe",iana:["Africa/Cairo"]},
+      {code:"HLC",city:"Helsinki",region:"Eastern Europe",iana:["Europe/Helsinki"]},
+      {code:"IST",city:"Istanbul",region:"Eastern Europe",iana:["Europe/Istanbul"]},
+      {code:"JRS",city:"Jerusalem",region:"Eastern Europe",iana:["Asia/Jerusalem"]},
+      {code:"JED",city:"Jeddah",region:"Middle East & Caucasus",iana:["Asia/Riyadh"]},
+      {code:"MOW",city:"Moscow",region:"Middle East & Caucasus",iana:["Europe/Moscow"]},
+      {code:"TBL",city:"Tbilisi",region:"Middle East & Caucasus",iana:["Asia/Tbilisi"]},
+      {code:"THR",city:"Tehran",region:"Middle East & Caucasus",iana:["Asia/Tehran"]},
+      {code:"DXB",city:"Dubai",region:"Middle East & Caucasus",iana:["Asia/Dubai"]},
+      {code:"KBL",city:"Kabul",region:"Middle East & Caucasus",iana:["Asia/Kabul"]},
+      {code:"KHI",city:"Karachi",region:"South Asia",iana:["Asia/Karachi"]},
+      {code:"DEL",city:"Delhi",region:"South Asia",iana:["Asia/Kolkata","Asia/Calcutta"]},
+      {code:"KTM",city:"Kathmandu",region:"South Asia",iana:["Asia/Kathmandu","Asia/Katmandu"]},
+      {code:"DAC",city:"Dhaka",region:"Southeast Asia",iana:["Asia/Dhaka"]},
+      {code:"RGN",city:"Yangon",region:"Southeast Asia",iana:["Asia/Yangon","Asia/Rangoon"]},
+      {code:"BKK",city:"Bangkok",region:"Southeast Asia",iana:["Asia/Bangkok"]},
+      {code:"HKG",city:"Hong Kong",region:"Southeast Asia",iana:["Asia/Hong_Kong"]},
+      {code:"SIN",city:"Singapore",region:"Southeast Asia",iana:["Asia/Singapore"]},
+      {code:"KUL",city:"Kuala Lumpur",region:"Southeast Asia",iana:["Asia/Kuala_Lumpur"]},
+      {code:"BJS",city:"Beijing",region:"Southeast Asia",iana:["Asia/Shanghai"]},
+      {code:"PER",city:"Perth",region:"Southeast Asia",iana:["Australia/Perth"]},
+      {code:"TPE",city:"Taipei",region:"Southeast Asia",iana:["Asia/Taipei"]},
+      {code:"TYO",city:"Tokyo",region:"East Asia",iana:["Asia/Tokyo"]},
+      {code:"SEL",city:"Seoul",region:"East Asia",iana:["Asia/Seoul"]},
+      {code:"YNT",city:"Yakutsk",region:"East Asia",iana:["Asia/Yakutsk"]},
+      {code:"ADL",city:"Adelaide",region:"Oceania",iana:["Australia/Adelaide"]},
+      {code:"GUM",city:"Guam",region:"Oceania",iana:["Pacific/Guam"]},
+      {code:"SYD",city:"Sydney",region:"Oceania",iana:["Australia/Sydney"]},
+      {code:"NOU",city:"Noumea",region:"Oceania",iana:["Pacific/Noumea"]},
+      {code:"WLG",city:"Wellington",region:"Oceania",iana:["Pacific/Auckland"]},
+      {code:"CXI",city:"Kiritimati",region:"Oceania",iana:["Pacific/Kiritimati"]}
     ];
 
-    function getLastSunday(year, month) {
-      var d = new Date(Date.UTC(year, month + 1, 0));
-      var dow = d.getUTCDay();
-      return new Date(Date.UTC(year, month, d.getUTCDate() - dow));
+    // ---- Time zone math (via Intl) ----
+    var fmtCache = {};
+    function tzFormatter(tz) {
+      if (!fmtCache[tz]) {
+        fmtCache[tz] = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz, hourCycle: "h23",
+          year: "numeric", month: "numeric", day: "numeric",
+          hour: "numeric", minute: "numeric", second: "numeric"
+        });
+      }
+      return fmtCache[tz];
     }
 
-    function getNthSunday(year, month, n) {
-      var d = new Date(Date.UTC(year, month, 1));
-      var fd = d.getUTCDay();
-      var fs = fd === 0 ? 1 : (8 - fd);
-      return new Date(Date.UTC(year, month, fs + (n - 1) * 7));
+    // UTC offset of `tz` at instant `date`, in hours (e.g. 5.5, -3.5).
+    function tzOffsetHours(tz, date) {
+      var p = {}, parts = tzFormatter(tz).formatToParts(date);
+      for (var i = 0; i < parts.length; i++) p[parts[i].type] = parts[i].value;
+      var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
+      var actual = Math.floor(date.getTime() / 1000) * 1000;
+      return Math.round((asUTC - actual) / 60000) / 60;
     }
 
-    function getNthSaturday(year, month, n) {
-      var d = new Date(Date.UTC(year, month, 1));
-      var fd = d.getUTCDay();
-      var fs = fd === 6 ? 1 : (7 - fd + 1);
-      return new Date(Date.UTC(year, month, fs + (n - 1) * 7));
+    // DST info for `tz` around `now`: compares the offset ~6 months back and ~6 months ahead,
+    // so zones that recently dropped seasonal changes (e.g. B.C., Alberta in 2026) show "None".
+    var HALF_YEAR_MS = 182 * 86400000;
+    var dstCache = {};
+    function tzDstInfo(tz, now) {
+      var key = tz + "|" + Math.floor(now.getTime() / 86400000);
+      if (!dstCache[key]) {
+        var past = tzOffsetHours(tz, new Date(now.getTime() - HALF_YEAR_MS));
+        var future = tzOffsetHours(tz, new Date(now.getTime() + HALF_YEAR_MS));
+        dstCache[key] = {past: past, future: future};
+      }
+      var c = dstCache[key];
+      var off = tzOffsetHours(tz, now);
+      var observes = c.past !== off || c.future !== off;
+      var std = Math.min(c.past, c.future, off);
+      return {observes: observes, active: observes && off > std, offset: off};
     }
 
-    function isDSTActive(zone) {
-      if (zone.noDST) return false;
-      var now = new Date();
-      var ms = now.getTime();
-      var y;
-
-      if (zone.rule === "eu") {
-        y = now.getUTCFullYear();
-        var on = getLastSunday(y, 2); on.setUTCHours(1,0,0,0);
-        var off = getLastSunday(y, 9); off.setUTCHours(1,0,0,0);
-        return ms >= on.getTime() && ms < off.getTime();
-      }
-
-      if (zone.rule === "us") {
-        var localMs = ms + zone.offStd * 3600000;
-        var localD = new Date(localMs);
-        y = localD.getUTCFullYear();
-        var onD = getNthSunday(y, 2, 2);
-        var offD = getNthSunday(y, 10, 1);
-        var onUTC = onD.getTime() + (2 - zone.offStd) * 3600000;
-        var offUTC = offD.getTime() + (2 - zone.offDst) * 3600000;
-        return ms >= onUTC && ms < offUTC;
-      }
-
-      if (zone.rule === "il") {
-        y = now.getUTCFullYear();
-        var lsm = getLastSunday(y, 2);
-        var fri = new Date(lsm.getTime()); fri.setUTCDate(fri.getUTCDate() - 1);
-        var onUTC = fri.getTime() + (2 - zone.offStd) * 3600000;
-        var lso = getLastSunday(y, 9); lso.setUTCHours(2,0,0,0);
-        var offUTC = lso.getTime() + (2 - zone.offDst) * 3600000;
-        return ms >= onUTC && ms < offUTC;
-      }
-
-      if (zone.rule === "cl") {
-        y = now.getUTCFullYear();
-        var onD = getNthSaturday(y, 8);
-        var onUTC = onD.getTime() - zone.offStd * 3600000;
-        var offD = getNthSaturday(y, 3);
-        var offUTC = offD.getTime() - zone.offDst * 3600000;
-        var m = now.getUTCMonth();
-        if (m >= 8) {
-          var no = getNthSaturday(y+1, 3);
-          var noUTC = no.getTime() - zone.offDst * 3600000;
-          return ms >= onUTC && ms < noUTC;
-        } else if (m <= 3) {
-          var po = getNthSaturday(y-1, 8);
-          var poUTC = po.getTime() - zone.offStd * 3600000;
-          return ms >= poUTC && ms < offUTC;
-        }
-        return false;
-      }
-
-      return false;
+    function getZoneTime(z, now) {
+      var info = tzDstInfo(z.iana[0], now);
+      return {date: new Date(now.getTime() + info.offset * 3600000), dst: info.active, observes: info.observes, offset: info.offset};
     }
 
+    // ---- Formatting ----
     function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
     function formatTime(d, use24, useLocal) {
@@ -495,7 +467,7 @@
     }
 
     function fmtOff(h) {
-      if (h === 0) return "UTC\u00B10";
+      if (h === 0) return "UTC±0";
       var s = h > 0 ? "+" : "-";
       var a = Math.abs(h);
       var hr = Math.floor(a);
@@ -512,20 +484,13 @@
       var t = "";
       if (hr > 0) t += hr + "h";
       if (mi > 0) t += (hr > 0 ? " " : "") + mi + "m";
-      return {text: s === "+" ? "+" + t : t, cls: d > 0 ? "diff-positive" : "diff-negative"};
+      return {text: s + t, cls: d > 0 ? "diff-positive" : "diff-negative"};
     }
 
     function isDay(d) { var h = d.getUTCHours(); return h >= 6 && h < 18; }
 
-    function getZoneTime(z) {
-      var now = new Date();
-      var dst = isDSTActive(z);
-      var off = dst ? z.offDst : z.offStd;
-      return {date: new Date(now.getTime() + off * 3600000), dst: dst, offset: off};
-    }
-
+    // ---- User zone ----
     var userIANA = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    var userOff = -new Date().getTimezoneOffset() / 60;
     var userCode = null;
     for (var i = 0; i < zones.length; i++) {
       if (zones[i].iana.indexOf(userIANA) !== -1) { userCode = zones[i].code; break; }
@@ -535,37 +500,33 @@
     var tbodyEl = document.getElementById("tbody");
     var searchEl = document.getElementById("search");
     var fmt24El = document.getElementById("format24");
+    document.getElementById("zone-count").textContent = zones.length;
 
-    function renderHero() {
-      var now = new Date();
+    function renderHero(now) {
       var u24 = fmt24El.checked;
       var ft = formatTime(now, u24, true);
       var ds = formatDate(now, true);
       var uh = pad(now.getUTCHours());
       var um = pad(now.getUTCMinutes());
+      var userOff = -now.getTimezoneOffset() / 60;
       var uz = null;
       for (var i = 0; i < zones.length; i++) { if (zones[i].code === userCode) { uz = zones[i]; break; } }
       var ml = uz ? '<span class="user-badge">Matched: ' + uz.code + '</span>' : '<span style="font-size:0.7rem;color:var(--text-muted);font-style:italic;">Not in list</span>';
-      var jan = new Date(now.getFullYear(), 0, 1);
-      var jul = new Date(now.getFullYear(), 6, 1);
-      var so = Math.min(-jan.getTimezoneOffset(), -jul.getTimezoneOffset());
-      var do2 = Math.max(-jan.getTimezoneOffset(), -jul.getTimezoneOffset());
-      var co = -now.getTimezoneOffset();
-      var bd = so !== do2 && co !== so;
+      var bd = false;
+      try { bd = tzDstInfo(userIANA, now).active; } catch (e) { bd = false; }
       var ah = ft.ampm ? '<span style="font-size:1.2rem;color:var(--text-sec);margin-left:8px;font-weight:400;">' + ft.ampm + '</span>' : '';
       var dh = bd ? '<span class="dst-badge dst-on" style="font-size:0.65rem;">DST Active</span>' : '';
-      heroEl.innerHTML = '<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"><div class="flex-1"><div class="hero-label mb-2">Your Local Time</div><div class="hero-time">' + ft.time + ah + '</div><div class="flex items-center gap-3 mt-3 flex-wrap"><span style="color:var(--text-sec);font-size:0.95rem;">' + ds + '</span><span style="color:var(--border-light);">|</span><span style="color:var(--text-sec);font-size:0.88rem;">' + fmtOff(userOff) + '</span>' + dh + '</div></div><div class="hero-stats flex items-center gap-6 lg:gap-8"><div><div class="hero-label mb-1">Timezone</div><div class="hero-value">' + userIANA.replace(/_/g, " ") + ' ' + ml + '</div></div><div class="stat-divider hidden sm:block"></div><div><div class="hero-label mb-1">UTC Reference</div><div class="hero-utc-time">' + uh + ":" + um + '</div></div><div class="stat-divider hidden sm:block"></div><div><div class="hero-label mb-1">Zones Tracked</div><div class="hero-value" style="font-family:JetBrains Mono,monospace;font-size:1.3rem;color:var(--accent);">59</div></div></div></div>';
+      heroEl.innerHTML = '<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6"><div class="flex-1"><div class="hero-label mb-2">Your Local Time</div><div class="hero-time">' + ft.time + ah + '</div><div class="flex items-center gap-3 mt-3 flex-wrap"><span style="color:var(--text-sec);font-size:0.95rem;">' + ds + '</span><span style="color:var(--border-light);">|</span><span style="color:var(--text-sec);font-size:0.88rem;">' + fmtOff(userOff) + '</span>' + dh + '</div></div><div class="hero-stats flex items-center gap-6 lg:gap-8"><div><div class="hero-label mb-1">Timezone</div><div class="hero-value">' + userIANA.replace(/_/g, " ") + ' ' + ml + '</div></div><div class="stat-divider hidden sm:block"></div><div><div class="hero-label mb-1">UTC Reference</div><div class="hero-utc-time">' + uh + ":" + um + '</div></div><div class="stat-divider hidden sm:block"></div><div><div class="hero-label mb-1">Zones Tracked</div><div class="hero-value" style="font-family:JetBrains Mono,monospace;font-size:1.3rem;color:var(--accent);">' + zones.length + '</div></div></div></div>';
     }
 
-    function dstBadge(z, dst) {
-      if (z.noDST) {
-        return z.watchNoDST ? '<span class="dst-badge dst-na"><i class="fas fa-minus" style="font-size:0.55rem;"></i> N/A</span>' : '<span class="dst-badge dst-na">None</span>';
-      }
-      return dst ? '<span class="dst-badge dst-on"><i class="fas fa-circle" style="font-size:0.35rem;"></i> ON</span>' : '<span class="dst-badge dst-off">OFF</span>';
+    function dstBadge(zt) {
+      if (!zt.observes) return '<span class="dst-badge dst-na">None</span>';
+      return zt.dst ? '<span class="dst-badge dst-on"><i class="fas fa-circle" style="font-size:0.35rem;"></i> ON</span>' : '<span class="dst-badge dst-off">OFF</span>';
     }
 
-    function renderTable() {
+    function renderTable(now, animate) {
       var u24 = fmt24El.checked;
+      var userOff = -now.getTimezoneOffset() / 60;
       var q = searchEl.value.trim().toLowerCase();
       var rm = {}, ro = [];
       for (var i = 0; i < zones.length; i++) {
@@ -582,14 +543,15 @@
         found = true;
         html += '<tr class="region-row"><td colspan="7">' + reg + '</td></tr>';
         for (var c = 0; c < fl.length; c++) {
-          var z = fl[c], zt = getZoneTime(z), ld = zt.date, dst = zt.dst, off = zt.offset;
+          var z = fl[c], zt = getZoneTime(z, now), ld = zt.date, off = zt.offset;
           var ft = formatTime(ld, u24, false), ds = formatDate(ld, false), os = fmtOff(off), df = fmtDiff(off - userOff);
           var iu = z.code === userCode, dy = isDay(ld);
           var dn = dy ? '<i class="fas fa-sun dn-icon dn-day"></i>' : '<i class="fas fa-moon dn-icon dn-night"></i>';
           var ap = ft.ampm ? '<span style="color:var(--text-muted);font-size:0.75em;margin-left:4px;">' + ft.ampm + '</span>' : '';
           var ub = iu ? '<span class="user-badge">You</span>' : '';
-          var uc = iu ? ' user-row' : '';
-          html += '<tr class="' + uc + '" style="animation-delay:' + (ri * 0.02) + 's;"><td class="cell-code">' + z.code + ub + '</td><td class="cell-city">' + z.city + '</td><td class="cell-time">' + dn + ft.time + ap + '</td><td class="cell-date">' + ds + '</td><td class="cell-offset">' + os + '</td><td class="' + df.cls + '" style="font-family:JetBrains Mono,monospace;font-size:0.82rem;font-weight:500;">' + df.text + '</td><td>' + dstBadge(z, dst) + '</td></tr>';
+          var cls = (iu ? 'user-row' : '') + (animate ? ' row-anim' : '');
+          var delay = animate ? ' style="animation-delay:' + (ri * 0.02) + 's;"' : '';
+          html += '<tr class="' + cls + '"' + delay + '><td class="cell-code">' + z.code + ub + '</td><td class="cell-city">' + z.city + '</td><td class="cell-time">' + dn + ft.time + ap + '</td><td class="cell-date">' + ds + '</td><td class="cell-offset">' + os + '</td><td class="' + df.cls + '" style="font-family:JetBrains Mono,monospace;font-size:0.82rem;font-weight:500;">' + df.text + '</td><td>' + dstBadge(zt) + '</td></tr>';
           ri++;
         }
       }
@@ -597,15 +559,23 @@
       tbodyEl.innerHTML = html;
     }
 
-    var lastMin = -1;
-    function tick() {
-      var n = new Date(), m = n.getHours() * 60 + n.getMinutes();
-      if (m !== lastMin) { lastMin = m; renderHero(); renderTable(); }
-      requestAnimationFrame(tick);
+    // ---- Update loop: render once, then once at the start of each minute ----
+    function render(animate) { var now = new Date(); renderHero(now); renderTable(now, animate); }
+    var timer = null;
+    function scheduleNextMinute() {
+      clearTimeout(timer);
+      var now = new Date();
+      var ms = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50;
+      timer = setTimeout(function () { render(false); scheduleNextMinute(); }, ms);
     }
-    searchEl.addEventListener("input", function() { lastMin = -1; });
-    fmt24El.addEventListener("change", function() { lastMin = -1; });
-    tick();
+    // Catch up immediately when a background tab becomes visible again.
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { render(false); scheduleNextMinute(); }
+    });
+    searchEl.addEventListener("input", function () { renderTable(new Date(), false); });
+    fmt24El.addEventListener("change", function () { render(false); });
+    render(true);
+    scheduleNextMinute();
   </script>
 </body>
 </html>
